@@ -1,0 +1,249 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{titlesec}
+
+\geometry{margin=2.5cm}
+\onehalfspacing
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue
+}
+
+\titleformat{\section}{\bfseries\large}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\bfseries\normalsize}{\thesubsection}{0.75em}{}
+
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{teal},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=8pt,
+    showstringspaces=false,
+    breaklines=true,
+    frame=single,
+    tabsize=4
+}
+
+\lstdefinestyle{htmlstyle}{
+    language=HTML,
+    basicstyle=\ttfamily\small,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=8pt,
+    showstringspaces=false,
+    breaklines=true,
+    frame=single
+}
+
+\title{\textbf{Desenvolvimento de uma Calculadora Web com FastAPI, SQLite e Frontend em HTML/JavaScript}}
+\author{Thiago Donaires Garcia Filho}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Este artigo apresenta o desenvolvimento de uma calculadora web construída com FastAPI no backend, SQLite como mecanismo de persistência local e uma interface frontend em HTML, CSS e JavaScript. A solução foi elaborada para demonstrar a integração entre camadas de aplicação, consumo de endpoints REST e armazenamento de histórico de operações em banco de dados local. O sistema implementado permite realizar operações matemáticas básicas, exibir os resultados ao usuário, registrar cada cálculo executado e disponibilizar o histórico por meio de uma rota específica da API.
+\end{abstract}
+
+\section{Introdução}
+Aplicações distribuídas modernas normalmente são organizadas em múltiplas camadas, nas quais frontend, backend e persistência de dados atuam de forma integrada. Mesmo em projetos acadêmicos de pequena escala, essa separação de responsabilidades é importante para consolidar conceitos como comunicação via HTTP, modelagem de dados, serialização JSON e persistência local.
+
+Neste contexto, foi desenvolvido um sistema de calculadora web com o objetivo de aplicar esses conceitos em uma solução funcional, simples e de fácil entendimento. O projeto adota FastAPI como framework backend, SQLite como banco de dados baseado em arquivo local e uma interface web responsável por consumir os endpoints da aplicação.
+
+\section{Objetivos}
+O objetivo geral do trabalho foi implementar uma aplicação web capaz de realizar operações matemáticas e registrar o histórico de uso.
+
+Como objetivos específicos, destacam-se:
+\begin{itemize}[leftmargin=1.2cm]
+    \item desenvolver uma API REST com operações matemáticas básicas;
+    \item construir um frontend funcional para consumo da API;
+    \item permitir a seleção da operação por meio de um componente \textit{select};
+    \item exibir os resultados na interface;
+    \item armazenar localmente o histórico de operações em SQLite.
+\end{itemize}
+
+\section{Tecnologias Utilizadas}
+As principais tecnologias empregadas no projeto foram:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{Python}: linguagem principal do backend;
+    \item \textbf{FastAPI}: framework para criação da API HTTP;
+    \item \textbf{Uvicorn}: servidor ASGI para execução da aplicação;
+    \item \textbf{Pydantic}: validação dos dados recebidos e retornados;
+    \item \textbf{SQLite}: banco de dados local baseado em arquivo;
+    \item \textbf{HTML, CSS e JavaScript}: construção da interface do usuário.
+\end{itemize}
+
+\section{Arquitetura da Solução}
+A arquitetura da aplicação foi dividida em três partes principais:
+
+\begin{enumerate}[leftmargin=1.2cm]
+    \item \textbf{Frontend}: responsável pela interação com o usuário, coleta dos valores, escolha da operação e exibição dos resultados.
+    \item \textbf{Backend}: responsável por processar as requisições, validar os dados recebidos, executar os cálculos e devolver respostas estruturadas em JSON.
+    \item \textbf{Persistência}: responsável por salvar o histórico das operações em um banco SQLite.
+\end{enumerate}
+
+O frontend faz requisições HTTP para a API utilizando \textit{fetch}. O backend processa a operação solicitada e, antes de responder, salva os dados no banco de dados local. Em seguida, o histórico também pode ser consultado por meio de um endpoint dedicado.
+
+\section{Implementação do Backend}
+O backend foi desenvolvido no arquivo \texttt{main.py}, utilizando FastAPI. A aplicação define modelos de entrada e saída com Pydantic, garantindo que cada operação receba dois valores numéricos e retorne um objeto estruturado.
+
+Os principais endpoints implementados foram:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \texttt{GET /}: entrega a interface web da aplicação;
+    \item \texttt{GET /api}: retorna uma mensagem de confirmação da API;
+    \item \texttt{GET /health}: endpoint de verificação de disponibilidade;
+    \item \texttt{GET /historico}: retorna o histórico persistido das operações;
+    \item \texttt{POST /soma}: realiza a soma entre dois valores;
+    \item \texttt{POST /subtracao}: realiza a subtração entre dois valores;
+    \item \texttt{POST /multiplicacao}: realiza a multiplicação entre dois valores;
+    \item \texttt{POST /divisao}: realiza a divisão entre dois valores.
+\end{itemize}
+
+O modelo de entrada utilizado pela API foi definido com a classe \texttt{OperationInput}, contendo os atributos \texttt{a} e \texttt{b}, ambos do tipo \texttt{float}. Já a resposta foi padronizada por meio da classe \texttt{ResultadoResponse}, contendo o nome da operação, os operandos e o resultado final.
+
+\subsection{Tratamento de Erros}
+Na operação de divisão foi implementada uma validação específica para impedir divisão por zero. Nessa situação, a aplicação retorna erro HTTP 400 com uma mensagem explicativa ao usuário.
+
+\subsection{Trecho Representativo do Backend}
+\begin{lstlisting}[style=pythonstyle, caption={Exemplo de endpoint implementado no backend}]
+@app.post("/soma")
+def soma(data: OperationInput) -> ResultadoResponse:
+    resultado = data.a + data.b
+    salvar_operacao("soma", data.a, data.b, resultado)
+    return ResultadoResponse(
+        operacao="soma",
+        a=data.a,
+        b=data.b,
+        resultado=resultado
+    )
+\end{lstlisting}
+
+\section{Persistência com SQLite}
+A persistência de dados foi implementada utilizando SQLite, que é uma solução leve, prática e adequada para projetos acadêmicos e aplicações locais. Em vez de depender de um servidor de banco externo, o SQLite trabalha diretamente com um arquivo local.
+
+No projeto, foi criada uma tabela chamada \texttt{historico}, composta pelos seguintes campos:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \texttt{id}: identificador único da operação;
+    \item \texttt{operacao}: nome da operação executada;
+    \item \texttt{a}: primeiro operando;
+    \item \texttt{b}: segundo operando;
+    \item \texttt{resultado}: resultado obtido.
+\end{itemize}
+
+A criação da tabela ocorre na inicialização da aplicação. Sempre que uma operação matemática é executada, os dados são gravados no banco por meio da função \texttt{salvar\_operacao}.
+
+O uso de SQLite mostrou-se adequado para o contexto do projeto, pois possibilitou persistência local com baixo custo de configuração e integração direta com Python por meio do módulo nativo \texttt{sqlite3}.
+
+\section{Implementação do Frontend}
+O frontend foi desenvolvido no arquivo \texttt{front.html}, utilizando HTML, CSS e JavaScript puro. Essa abordagem foi escolhida por sua simplicidade, facilidade de integração com a API e adequação aos requisitos do exercício.
+
+A interface construída possui:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item campos para entrada dos dois números;
+    \item um componente \textit{select} para escolha da operação;
+    \item um botão para envio da operação à API;
+    \item uma área para exibição do resultado;
+    \item uma seção para consulta do histórico das operações.
+\end{itemize}
+
+O frontend consome diretamente múltiplos endpoints da API, incluindo \texttt{/soma}, \texttt{/subtracao}, \texttt{/multiplicacao}, \texttt{/divisao} e \texttt{/historico}. Dessa forma, o sistema ultrapassa o requisito mínimo de consumo de três endpoints.
+
+\subsection{Trecho Representativo do Frontend}
+\begin{lstlisting}[style=htmlstyle, caption={Exemplo de envio de requisicao pelo frontend}]
+async function enviarOperacao() {
+    const a = Number(document.getElementById("a").value);
+    const b = Number(document.getElementById("b").value);
+    const operacao = document.getElementById("operacao").value;
+
+    const response = await fetch(`/${operacao}`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ a, b }),
+    });
+
+    const dados = await response.json();
+    resultadoEl.textContent = `${dados.operacao}: ${dados.resultado}`;
+}
+\end{lstlisting}
+
+\section{Testes Realizados}
+Os testes da aplicação foram realizados de forma manual e também por meio de um cliente simples em Python, implementado no arquivo \texttt{test\_client.py}. Esse cliente envia requisições HTTP para os endpoints principais e imprime os resultados obtidos.
+
+Foram verificados os seguintes cenários:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item execução correta das operações de soma, subtração, multiplicação e divisão;
+    \item exibição adequada do resultado no frontend;
+    \item gravação do histórico no banco SQLite;
+    \item leitura do histórico pela rota \texttt{/historico};
+    \item bloqueio da divisão por zero com retorno de erro apropriado.
+\end{itemize}
+
+Durante o desenvolvimento, alguns problemas também foram identificados e corrigidos, como inconsistências no formato das requisições, diferenças entre nomes de campos enviados pelo cliente e os esperados pela API, além de ajustes relacionados à persistência em ambiente local.
+
+\section{Resultados Obtidos}
+O sistema final apresentou funcionamento satisfatório e compatível com os requisitos propostos. O usuário consegue acessar a interface web, informar dois valores, selecionar a operação desejada, visualizar o resultado retornado pela API e consultar o histórico persistido.
+
+Entre os resultados mais relevantes, destacam-se:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item integração funcional entre frontend e backend;
+    \item consumo de múltiplos endpoints REST;
+    \item persistência local do histórico de cálculos;
+    \item disponibilização da interface web pela própria API;
+    \item organização clara entre camadas da aplicação.
+\end{itemize}
+
+\section{Conclusão}
+O desenvolvimento da calculadora web permitiu aplicar, de forma prática, conceitos fundamentais de sistemas distribuídos e desenvolvimento web, tais como comunicação cliente-servidor, modelagem de APIs, serialização JSON, persistência local e integração entre frontend e backend.
+
+A escolha do FastAPI contribuiu para a construção de uma API simples e bem estruturada, enquanto o SQLite ofereceu uma forma leve de persistência. O frontend em HTML, CSS e JavaScript atendeu aos requisitos do exercício e demonstrou que é possível construir uma interface funcional sem a necessidade de bibliotecas adicionais.
+
+Conclui-se, portanto, que a solução atende aos objetivos do trabalho e representa uma implementação coerente, funcional e adequada ao contexto acadêmico proposto.
+
+\section{Instruções para Geração do PDF no Overleaf}
+Para gerar o PDF da documentação e realizar a entrega solicitada, recomenda-se seguir os passos abaixo:
+
+\begin{enumerate}[leftmargin=1.2cm]
+    \item acessar a plataforma Overleaf;
+    \item criar um novo projeto em branco;
+    \item copiar o conteúdo do arquivo \texttt{artigo.tex} para o arquivo principal do projeto;
+    \item compilar o documento para gerar o PDF;
+    \item baixar o PDF gerado;
+    \item baixar também o código-fonte LaTeX ou o projeto compactado;
+    \item enviar ambos no Classroom da disciplina, na atividade correspondente.
+\end{enumerate}
+
+\section{Referências}
+\begin{itemize}[leftmargin=1.2cm]
+    \item FASTAPI. \textit{FastAPI Documentation}. Disponível em: \url{https://fastapi.tiangolo.com/}. Acesso em: 31 mar. 2026.
+    \item SQLITE. \textit{SQLite Documentation}. Disponível em: \url{https://www.sqlite.org/docs.html}. Acesso em: 31 mar. 2026.
+    \item PYDANTIC. \textit{Pydantic Documentation}. Disponível em: \url{https://docs.pydantic.dev/}. Acesso em: 31 mar. 2026.
+\end{itemize}
+
+\end{document}

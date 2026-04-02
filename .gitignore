@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local databases and journals
+*.db
+*.db-journal
+*.sqlite3
+
+# Node dependencies
+node_modules/
+
+# Environment and editor files
+.env
+.env.*
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

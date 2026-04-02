@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora API</title>
+    <style>
+        :root {
+            --bg: #f3eadb;
+            --panel: rgba(255, 248, 239, 0.86);
+            --panel-strong: rgba(255, 253, 248, 0.98);
+            --text: #1e293b;
+            --muted: #6b7280;
+            --accent: #b45309;
+            --accent-dark: #92400e;
+            --accent-soft: #f59e0b;
+            --border: rgba(180, 83, 9, 0.18);
+            --shadow: 0 22px 55px rgba(95, 52, 23, 0.13);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            background:
+                radial-gradient(circle at 20% 0%, rgba(245, 158, 11, 0.22), transparent 28%),
+                radial-gradient(circle at 100% 18%, rgba(180, 83, 9, 0.12), transparent 30%),
+                linear-gradient(135deg, #f4eadc 0%, #efdfc8 48%, #e7d0b3 100%);
+        }
+
+        .page {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 40px 20px 56px;
+        }
+
+        .hero {
+            display: grid;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            width: fit-content;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(180, 83, 9, 0.1);
+            color: var(--accent-dark);
+            font-size: 0.86rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            max-width: 12ch;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            line-height: 0.94;
+            letter-spacing: -0.05em;
+        }
+
+        .subtitle {
+            margin: 0;
+            max-width: 62ch;
+            color: var(--muted);
+            font-size: 1.06rem;
+            line-height: 1.65;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .chip {
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.56);
+            color: var(--accent-dark);
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        .layout {
+            display: grid;
+            gap: 22px;
+            grid-template-columns: minmax(300px, 420px) minmax(320px, 1fr);
+        }
+
+        .card {
+            padding: 24px;
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            background: var(--panel);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow);
+        }
+
+        .card h2 {
+            margin: 0 0 18px;
+            font-size: 1.35rem;
+            letter-spacing: -0.03em;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 16px;
+            font-size: 1rem;
+        }
+
+        input,
+        select {
+            margin-bottom: 16px;
+            border: 1px solid rgba(148, 64, 14, 0.18);
+            background: rgba(255, 255, 255, 0.97);
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            color: #fff;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-soft), var(--accent));
+            box-shadow: 0 14px 30px rgba(180, 83, 9, 0.22);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 34px rgba(180, 83, 9, 0.28);
+        }
+
+        .secondary {
+            width: auto;
+            padding: 10px 14px;
+            background: rgba(180, 83, 9, 0.1);
+            color: var(--accent-dark);
+            box-shadow: none;
+        }
+
+        .result {
+            min-height: 58px;
+            margin-top: 18px;
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--panel-strong);
+            font-size: 1.18rem;
+            font-weight: 700;
+        }
+
+        .status {
+            min-height: 24px;
+            margin-top: 14px;
+            color: var(--muted);
+        }
+
+        .history-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .history-head p {
+            margin: 6px 0 0;
+            color: var(--muted);
+        }
+
+        .history-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 12px;
+        }
+
+        .history-item {
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.86);
+        }
+
+        .history-meta {
+            margin-bottom: 4px;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .empty {
+            color: var(--muted);
+            font-style: italic;
+        }
+
+        @media (max-width: 820px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                max-width: none;
+            }
+
+            .history-head {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <section class="hero">
+            <div class="eyebrow">FastAPI + SQLite</div>
+            <h1>Calculadora com historico local e interface web.</h1>
+            <p class="subtitle">Use a API, registre cada operacao no banco SQLite e acompanhe o resultado em uma unica tela servida pelo proprio backend.</p>
+            <div class="chips">
+                <div class="chip">Operacoes em tempo real</div>
+                <div class="chip">Historico persistido</div>
+                <div class="chip">Interface no mesmo host</div>
+            </div>
+        </section>
+
+        <section class="layout">
+            <div class="card">
+                <h2>Calcular</h2>
+                <label for="a">Primeiro numero</label>
+                <input id="a" type="number" step="any" value="10">
+
+                <label for="b">Segundo numero</label>
+                <input id="b" type="number" step="any" value="5">
+
+                <label for="operacao">Operacao</label>
+                <select id="operacao">
+                    <option value="soma">Soma</option>
+                    <option value="subtracao">Subtracao</option>
+                    <option value="multiplicacao">Multiplicacao</option>
+                    <option value="divisao">Divisao</option>
+                </select>
+
+                <button id="calcular" type="button">Calcular</button>
+                <div class="result" id="resultado">Aguardando operacao...</div>
+                <div class="status" id="status"></div>
+            </div>
+
+            <div class="card">
+                <div class="history-head">
+                    <div>
+                        <h2>Historico</h2>
+                        <p>As operacoes mais recentes aparecem primeiro.</p>
+                    </div>
+                    <button id="atualizar" class="secondary" type="button">Atualizar</button>
+                </div>
+                <ul class="history-list" id="historico"></ul>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const API_URL = "";
+        const resultadoEl = document.getElementById("resultado");
+        const statusEl = document.getElementById("status");
+        const historicoEl = document.getElementById("historico");
+
+        function formatarOperacao(item) {
+            const simbolos = {
+                soma: "+",
+                subtracao: "-",
+                multiplicacao: "x",
+                divisao: "/",
+            };
+
+            return `${item.a} ${simbolos[item.operacao] ?? "?"} ${item.b} = ${item.resultado}`;
+        }
+
+        async function carregarHistorico() {
+            try {
+                const response = await fetch(`${API_URL}/historico`);
+                const dados = await response.json();
+
+                if (!Array.isArray(dados) || dados.length === 0) {
+                    historicoEl.innerHTML = '<li class="empty">Nenhuma operacao registrada ainda.</li>';
+                    return;
+                }
+
+                historicoEl.innerHTML = dados
+                    .map(
+                        (item) => `
+                            <li class="history-item">
+                                <div class="history-meta">#${item.id} - ${item.operacao}</div>
+                                <div>${formatarOperacao(item)}</div>
+                            </li>
+                        `
+                    )
+                    .join("");
+            } catch (error) {
+                historicoEl.innerHTML = '<li class="empty">Nao foi possivel carregar o historico.</li>';
+            }
+        }
+
+        async function enviarOperacao() {
+            const a = Number(document.getElementById("a").value);
+            const b = Number(document.getElementById("b").value);
+            const operacao = document.getElementById("operacao").value;
+
+            statusEl.textContent = "Enviando para a API...";
+
+            try {
+                const response = await fetch(`${API_URL}/${operacao}`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ a, b }),
+                });
+
+                const dados = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(dados.detail || "Falha ao processar a operacao.");
+                }
+
+                resultadoEl.textContent = `${dados.operacao}: ${dados.resultado}`;
+                statusEl.textContent = "Operacao salva com sucesso.";
+                await carregarHistorico();
+            } catch (error) {
+                resultadoEl.textContent = "Erro ao calcular.";
+                statusEl.textContent = `Nao foi possivel concluir a operacao: ${error.message}`;
+            }
+        }
+
+        document.getElementById("calcular").addEventListener("click", enviarOperacao);
+        document.getElementById("atualizar").addEventListener("click", carregarHistorico);
+        carregarHistorico();
+    </script>
+</body>
+</html>
